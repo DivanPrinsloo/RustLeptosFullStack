@@ -1,0 +1,110 @@
+/* -------------------------------------- */
+/* --- 1. Main Navigation Container (.navbar) --- */
+/* -------------------------------------- */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #5c1d3d; /* Dark Maroon/Purple */
+    height: 100px;
+    padding: 0 60px;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* -------------------------------------- */
+/* --- 2. Link List and Items --- */
+/* -------------------------------------- */
+
+.nav-links-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 1.5rem; 
+}
+
+.nav-item {
+    position: relative; /* CRITICAL: For positioning the ::after element */
+}
+
+.nav-link {
+    color: #f0f0f0; 
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 27px;
+    
+    /* Padding for clickable area and indicator spacing */
+    padding: 18px 0; 
+    display: block;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: #ffd700; /* Subtle gold on hover */
+}
+
+/* --- THE ACTIVE STATE INDICATOR --- */
+
+.nav-item.active .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0; 
+    left: 50%;
+    transform: translateX(-50%); /* Center the indicator horizontally */
+    width: 60px; /* Length of the indicator line */
+    height: 3px; /* Thickness of the line */
+    background-color: white; /* Color of the indicator */
+    border-radius: 2px;
+}
+
+
+/* -------------------------------------- */
+/* --- 3. Profile Button and Dropdown --- */
+/* -------------------------------------- */
+
+.dropdown-container {
+    position: relative;
+}
+
+.profile-button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 60px; 
+    right: 0;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    min-width: 180px;
+    z-index: 100;
+    overflow: hidden; 
+}
+
+.dropdown-hidden {
+    display: none;
+}
+
+.dropdown-item {
+    display: block;
+    padding: 12px 16px;
+    color: #333;
+    text-decoration: none;
+    font-size: 16px;
+    transition: background-color 0.2s;
+}
+
+.dropdown-item:hover {
+    background-color: #f5f5f5;
+}
+
+.dropdown-item-divider {
+    border-bottom: 1px solid #eee;
+}

@@ -1,0 +1,14 @@
+{
+  // 🧩 Ignore Leptos' server macro so rust-analyzer doesn't break on it
+  "rust-analyzer.procMacro.ignored": {
+    "leptos_macro": [
+      "server"
+    ]
+  },
+
+  // ⚙ Always analyze code with the SSR feature enabled
+  "rust-analyzer.cargo.features": ["ssr"],
+
+  // 🪄 Ensure procedural macros (like #[component]) actually expand
+  "rust-analyzer.procMacro.enable":true
+}

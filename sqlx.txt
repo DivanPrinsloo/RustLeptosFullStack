@@ -1,0 +1,132 @@
+# 1. Install SQLx CLI
+cargo install sqlx-cli --features sqlite
+
+# 2. Set up environment variable
+echo DATABASE_URL=sqlite:database.db > .env
+
+# 3. Create the database
+sqlx database create
+
+# 4. Create populate migration (this creates the second migration file)
+sqlx migrate add populate_data
+
+# 5. Run migrations in order (SQLx runs them by timestamp automatically)
+sqlx migrate run
+
+
+## Migration execution order:
+# First:  20250925124140_student.sql (creates tables)
+# Second: 20250925124141_populate_data.sql (populates data)
+
+
+## How SQLx determines migration order:
+# SQLx sorts migrations by their timestamp prefix automatically
+# 20250925124140_student.sql      <- Runs FIRST (earlier timestamp)
+# 20250925124141_populate_data.sql <- Runs SECOND (later timestamp)
+
+# When you run "sqlx migrate run", it:
+# 1. Looks at all .sql files in migrations/ folder
+# 2. Sorts them by timestamp (20250925124140, then 20250925124141)
+# 3. Runs any migrations that haven't been executed yet
+# 4. Tracks completed migrations in _sqlx_migrations table
+
+# To run only up to a specific migration:
+# sqlx migrate run --target 20250925124140
+
+# To see which migrations have been applied:
+# sqlx migrate info
+
+
+#Create a new migration:
+    sqlx migrate add migration_name
+
+#Revert last migration:
+    sqlx migrate revert
+
+#Reset database (drops and recreates):
+    sqlx database reset
+
+#Prepare queries for offline compilation:
+sqlx prepare
+
+
+Your migration file structure should be:
+migrations/
+├── 20250925124140_student.sql
+└── 20250925124141_populate_data.sql
+
+#GO into datbase 
+sqlite3 dev.db
+
+# Once inside SQLite CLI, use these commands:
+
+# 1. Show schema for all tables (includes foreign keys)
+.schema
+
+# 2. Show schema for specific table
+.schema student
+
+# 3. Show foreign key info for a specific table
+PRAGMA foreign_key_list(student);
+PRAGMA foreign_key_list(attendance_records);
+PRAGMA foreign_key_list(sessions);
+
+# 4. Check if foreign keys are enabled
+PRAGMA foreign_keys;
+
+# 5. Enable foreign keys (if not already enabled)
+PRAGMA foreign_keys = ON;
+
+# 6. Show all tables
+.tables
+
+# 7. Show detailed table info including constraints
+.fullschema
+
+# Exit SQLite CLI
+.quit
+
+
+# IMPORTANT: Fix migration filename error
+# If you get "error parsing migration filename" error:
+
+# 1. Delete the old populate_data.sql file (without timestamp)
+# rm migrations/populate_data.sql
+
+# 2. Create proper migration with timestamp
+# sqlx migrate add populate_data
+
+# 3. Copy your populate SQL content into the new timestamped file
+# This creates: migrations/YYYYMMDDHHMMSS_populate_data.sql
+
+# 4. Now run migrations
+# sqlx migrate run
+
+
+# Common migration filename errors:
+# ❌ populate_data.sql          <- Missing timestamp prefix
+# ❌ 01_populate_data.sql       <- Wrong format (needs full timestamp)
+# ✅ 20250925124141_populate_data.sql <- Correct format
+
+
+# FIXING MIGRATION ERRORS - Remove problematic populate data migration:
+
+# Option 1: Reset database completely (easiest)
+sqlx database drop
+sqlx database create
+sqlx migrate run
+
+# Option 2: Revert specific migration (if you know which one)
+sqlx migrate revert
+
+# Option 3: Force remove migration from database
+# Connect to database and manually remove from _sqlx_migrations table:
+sqlite3 dev.db
+DELETE FROM _sqlx_migrations WHERE version = 20250925124141;
+.quit
+
+# Option 4: Check current migration status
+sqlx migrate info
+
+# Then run migrations again
+sqlx migrate run
